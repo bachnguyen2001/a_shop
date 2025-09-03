@@ -1,0 +1,155 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa hàng trực tuyến - Sản phẩm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Cửa hàng trực tuyến</a>
+            <div class="nav-links">
+                <a href="index.html">Trang chủ</a>
+                <a href="products.html">Sản phẩm</a>
+                <a href="#contact">Liên hệ</a>
+                <span class="cart-icon" onclick="toggleCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count">0</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="filter-bar">
+        <div class="container">
+            <select id="category-filter">
+                <option value="all">Tất cả danh mục</option>
+                <option value="electronics">Điện tử</option>
+                <option value="fashion">Thời trang</option>
+            </select>
+            <input type="text" id="search-input" placeholder="Tìm kiếm sản phẩm...">
+            <select id="sort-filter">
+                <option value="price-asc">Giá: Thấp đến cao</option>
+                <option value="price-desc">Giá: Cao đến thấp</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="products-section">
+        <div class="container">
+            <h2>Tất cả sản phẩm</h2>
+            <div class="products-container" id="products-list">
+                <!-- Sản phẩm sẽ được thêm bằng JavaScript -->
+            </div>
+            <div class="pagination">
+                <button onclick="prevPage()">Trước</button>
+                <span id="page-info">1</span>
+                <button onclick="nextPage()">Sau</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="cart-panel" id="cart-panel">
+        <h3>Giỏ hàng</h3>
+        <div id="cart-items"></div>
+        <div class="cart-total">Tổng cộng: <span id="cart-total">0</span> VNĐ</div>
+        <button class="clear-cart" onclick="clearCart()">Xóa giỏ hàng</button>
+        <button class="checkout-btn" onclick="openCheckout()">Thanh toán</button>
+    </div>
+
+    <div class="modal" id="product-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <img id="modal-image" src="" alt="Sản phẩm">
+            <h3 id="modal-title"></h3>
+            <p id="modal-description"></p>
+            <p id="modal-price" class="price"></p>
+            <button onclick="addToCartFromModal()">Thêm vào giỏ</button>
+        </div>
+    </div>
+
+    <div class="modal" id="checkout-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCheckout()">&times;</span>
+            <h3>Thanh toán</h3>
+            <form id="checkout-form">
+                <label for="name">Họ và tên:</label>
+                <input type="text" id="name" required>
+                <label for="address">Địa chỉ:</label>
+                <input type="text" id="address" required>
+                <label for="phone">Số điện thoại:</label>
+                <input type="tel" id="phone" required>
+                <button type="submit" class="btn btn-primary">Xác nhận</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>Về chúng tôi</h4>
+                    <p>Cửa hàng trực tuyến cung cấp các sản phẩm chất lượng cao với dịch vụ tuyệt vời.</p>
+                </div>
+                <div>
+                    <h4>Liên kết nhanh</h4>
+                    <ul>
+                        <li><a href="index.html">Trang chủ</a></li>
+                        <li><a href="products.html">Sản phẩm</a></li>
+                        <li><a href="#contact">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Liên hệ</h4>
+                    <p>Email: support@shop.com</p>
+                    <p>Điện thoại: 0123 456 789</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

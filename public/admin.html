@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Cửa hàng trực tuyến</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Cửa hàng trực tuyến</a>
+            <div class="nav-links">
+                <a href="index.html">Trang chủ</a>
+                <a href="products.html">Sản phẩm</a>
+                <a href="admin.html">Admin Dashboard</a>
+                <span id="admin-status">Chưa đăng nhập</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeLoginModal()">&times;</span>
+            <h3>Đăng nhập Admin</h3>
+            <form id="admin-login-form">
+                <label for="admin-username">Tên đăng nhập:</label>
+                <input type="text" id="admin-username" required>
+                <label for="admin-password">Mật khẩu:</label>
+                <input type="password" id="admin-password" required>
+                <button type="submit" class="btn btn-primary">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="admin-dashboard" id="admin-dashboard" style="display: none;">
+        <div class="container">
+            <h2>Admin Dashboard</h2>
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="showTab('orders')">Đơn hàng</button>
+                <button class="tab-btn" onclick="showTab('users')">Người dùng</button>
+            </div>
+
+            <div id="orders-tab" class="tab-content">
+                <h3>Danh sách đơn hàng</h3>
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Khách hàng</th>
+                            <th>Địa chỉ</th>
+                            <th>Số điện thoại</th>
+                            <th>Sản phẩm</th>
+                            <th>Tổng tiền</th>
+                            <th>Ngày tạo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-list"></tbody>
+                </table>
+            </div>
+
+            <div id="users-tab" class="tab-content" style="display: none;">
+                <h3>Danh sách người dùng</h3>
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Email</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*.local
+
+# Logs & runtime
+logs/
+*.log
+*.sqlite3
+instance/
+*.pid
+
+# Packaging / build
+build/
+dist/
+.eggs/
+.wheelhouse/
+
+# Editors / OS
+*.swp
+*.swo
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Frontend (nếu có toolchain)
+node_modules/
+.cache/
+coverage/
